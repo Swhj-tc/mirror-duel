@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirror Duel — 镜玄牌局</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Avenir Next", "Segoe UI", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #332d4d;
+    background:
+      radial-gradient(900px 500px at 15% -10%, #ffe9d6 0%, transparent 60%),
+      radial-gradient(900px 560px at 90% 0%, #d9e8ff 0%, transparent 55%),
+      radial-gradient(700px 500px at 50% 115%, #f3e2ff 0%, transparent 60%),
+      linear-gradient(160deg, #fdf3e7, #e9f2ff 55%, #f4eaff);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 18px 30px; position: relative; }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #7c6cf0; outline-offset: 2px; }
+
+  /* ---------- title screen ---------- */
+  #titleScreen { text-align: center; padding: 34px 10px 8px; }
+  .crest { font-size: 64px; line-height: 1; filter: drop-shadow(0 10px 18px rgba(90,80,160,.25)); }
+  h1.logo {
+    margin: 10px 0 2px; font-size: 58px; letter-spacing: 3px; font-weight: 800;
+    background: linear-gradient(92deg, #5748b8, #b3548f 55%, #e08a3c);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .logoSub { font-size: 19px; letter-spacing: 8px; color: #7a7396; margin-bottom: 8px; }
+  .tagline { color: #5d567e; font-size: 17px; margin: 6px auto 4px; max-width: 640px; line-height: 1.55; }
+  .fan { display: flex; justify-content: center; margin: 26px 0 6px; height: 168px; }
+  .fan .mini {
+    width: 118px; height: 164px; border-radius: 16px; margin: 0 -5px; padding: 12px;
+    box-shadow: 0 16px 30px rgba(90,80,140,.22); text-align: left; position: relative;
+    border: 2px solid rgba(255,255,255,.85);
+  }
+  .fan .mini:nth-child(1) { transform: rotate(-11deg) translateY(12px); }
+  .fan .mini:nth-child(2) { transform: rotate(-4deg); }
+  .fan .mini:nth-child(3) { transform: rotate(3deg) translateY(-4px); z-index: 2; }
+  .fan .mini:nth-child(4) { transform: rotate(10deg) translateY(10px); }
+  .mini .glyph { font-size: 40px; text-align: center; margin-top: 14px; }
+  .mini b { display: block; text-align: center; margin-top: 8px; font-size: 16px; }
+  .mini .val { text-align: center; color: #6d6789; font-size: 13px; margin-top: 3px; }
+  .bigBtn {
+    border: 0; border-radius: 999px; padding: 16px 46px; font-size: 21px; font-weight: 700; color: #fff;
+    background: linear-gradient(92deg, #5748b8, #b3548f); box-shadow: 0 14px 30px rgba(110,80,180,.35);
+    transition: transform .15s;
+  }
+  .bigBtn:hover { transform: translateY(-2px) scale(1.02); }
+  .howto {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 860px; margin: 28px auto 0; text-align: left;
+  }
+  .howto div { background: rgba(255,255,255,.82); border-radius: 18px; padding: 16px 18px; box-shadow: 0 8px 22px rgba(90,80,140,.12); }
+  .howto b { display: block; margin-bottom: 6px; font-size: 16px; }
+  .howto span { color: #6d6789; font-size: 14px; line-height: 1.55; }
+  .keys { color: #8a84a8; font-size: 13.5px; margin-top: 20px; }
+  kbd { background: #fff; border: 1px solid #ddd6f2; border-bottom-width: 3px; border-radius: 6px; padding: 1px 7px; font-family: inherit; }
+
+  /* ---------- table ---------- */
+  #tableScreen { display: none; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .topbar .brand { font-weight: 800; font-size: 20px; letter-spacing: 1px; }
+  .topbar .brand small { color: #7a7396; font-weight: 600; letter-spacing: 3px; margin-left: 8px; }
+  .iconBtn { border: 0; background: rgba(255,255,255,.85); border-radius: 999px; padding: 8px 16px; font-size: 14px; box-shadow: 0 4px 12px rgba(90,80,140,.12); }
+  .board {
+    background: rgba(255,255,255,.78); border-radius: 26px; padding: 18px 20px 16px;
+    box-shadow: 0 18px 44px rgba(90,80,140,.16); border: 1px solid rgba(255,255,255,.9);
+  }
+  .fighter { display: flex; gap: 16px; align-items: center; background: #fff; border-radius: 20px; padding: 14px 18px; box-shadow: 0 6px 18px rgba(90,80,140,.09); }
+  .fighter.foe { background: linear-gradient(120deg, #fff, #f6f0ff); }
+  .portrait {
+    width: 74px; height: 74px; border-radius: 22px; display: grid; place-items: center; font-size: 44px; flex: none;
+    background: linear-gradient(150deg, #ffe3ec, #e6dcff); box-shadow: inset 0 0 0 2px rgba(255,255,255,.8);
+  }
+  .fighter.foe .portrait { background: linear-gradient(150deg, #e6dcff, #d6e9ff); }
+  .fighter .who { flex: 1; min-width: 0; }
+  .fighter .name { font-weight: 800; font-size: 19px; }
+  .fighter .name .hpNum { color: #b3548f; }
+  .fighter.foe .name .hpNum { color: #5748b8; }
+  .intent { color: #b3541e; font-size: 14.5px; margin-top: 2px; font-weight: 600; }
+  .status { color: #6d6789; font-size: 14px; margin-top: 2px; }
+  .bar { height: 14px; background: #efe9f8; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .fill { height: 100%; border-radius: 99px; transition: width .45s ease; }
+  .fill.hp { background: linear-gradient(90deg, #ff9a9e, #f7a8c4); }
+  .fill.ehp { background: linear-gradient(90deg, #8f7bf0, #c4a8f5); }
+  .shieldBadge { text-align: center; min-width: 74px; }
+  .shieldBadge .n { font-size: 26px; font-weight: 800; color: #4a7fb5; }
+  .shieldBadge .t { font-size: 12px; color: #8a84a8; letter-spacing: 1px; }
+
+  .zoneLabel { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 4px 8px; }
+  .zoneLabel b { font-size: 15px; letter-spacing: 1px; }
+  .zoneLabel span { color: #8a84a8; font-size: 13px; }
+  .foeHand { display: flex; gap: 10px; }
+  .foeCard {
+    flex: 1; border-radius: 14px; padding: 10px 12px; border: 2px solid rgba(255,255,255,.9);
+    box-shadow: 0 6px 14px rgba(90,80,140,.12); position: relative; min-height: 86px;
+  }
+  .foeCard .g { font-size: 24px; }
+  .foeCard b { display: block; font-size: 14.5px; margin-top: 2px; }
+  .foeCard .v { color: #6d6789; font-size: 12.5px; }
+  .foeCard .c {
+    position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%;
+    background: #5748b8; color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800;
+  }
+  .foeCard.spent { opacity: .38; filter: grayscale(.5); }
+
+  .meta { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 2px; }
+  .pill { background: #fff; border-radius: 999px; padding: 8px 16px; font-size: 14.5px; font-weight: 600; box-shadow: 0 4px 12px rgba(90,80,140,.1); }
+  .pill .orb { color: #e0a100; letter-spacing: 2px; }
+  .pill .orb .off { color: #e3ddf2; }
+
+  .hand { display: grid; grid-template-columns: repeat(5, 1fr); gap: 13px; margin-top: 12px; }
+  .card {
+    border: 2px solid rgba(255,255,255,.95); text-align: left; border-radius: 18px; padding: 14px 14px 12px;
+    min-height: 196px; color: #332d4d; box-shadow: 0 12px 24px rgba(90,80,140,.16); position: relative;
+    transition: transform .16s, box-shadow .16s, opacity .16s; display: flex; flex-direction: column;
+  }
+  .card:hover:not(:disabled), .card:focus-visible:not(:disabled) { transform: translateY(-10px) rotate(-.6deg); box-shadow: 0 22px 36px rgba(90,80,140,.24); }
+  .card:disabled { opacity: .45; cursor: not-allowed; }
+  .card .cost {
+    position: absolute; top: -10px; left: -8px; width: 36px; height: 36px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #ffe9a8, #f2b93c); color: #6b4e00; font-weight: 900; font-size: 18px;
+    display: grid; place-items: center; box-shadow: 0 6px 14px rgba(200,150,40,.4); border: 2px solid #fff;
+  }
+  .card .key {
+    position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 7px;
+    background: rgba(255,255,255,.75); color: #8a84a8; font-size: 12.5px; font-weight: 700; display: grid; place-items: center;
+  }
+  .card .art { font-size: 46px; text-align: center; margin: 12px 0 4px; filter: drop-shadow(0 6px 8px rgba(90,80,140,.2)); }
+  .card b { text-align: center; font-size: 18px; display: block; }
+  .card .suit { text-align: center; color: #8a84a8; font-size: 12px; letter-spacing: 2px; margin: 2px 0 7px; }
+  .card .text { color: #5d567e; font-size: 13.5px; line-height: 1.5; text-align: center; flex: 1; }
+  .card .big { text-align: center; font-weight: 900; font-size: 21px; margin-top: 6px; }
+  .atk { background: linear-gradient(165deg, #ffe1e1, #fff6f6); } .atk .big { color: #c94f6d; }
+  .def { background: linear-gradient(165deg, #dbeafe, #f5faff); } .def .big { color: #4a7fb5; }
+  .heal { background: linear-gradient(165deg, #dcfce7, #f7fff9); } .heal .big { color: #3d9970; }
+  .draw { background: linear-gradient(165deg, #fef3c7, #fffdf2); } .draw .big { color: #c08a00; }
+  .mirror { background: linear-gradient(165deg, #eadcff, #fdf6ff); } .mirror .big { color: #7c4fc9; }
+
+  .row { display: flex; gap: 12px; margin-top: 18px; align-items: center; }
+  .act { border: 0; border-radius: 999px; padding: 14px 30px; font-size: 17px; font-weight: 700; transition: transform .15s; }
+  .act:hover:not(:disabled) { transform: translateY(-2px); }
+  #endBtn { background: linear-gradient(92deg, #332d4d, #5748b8); color: #fff; box-shadow: 0 12px 26px rgba(70,60,140,.32); }
+  #endBtn:disabled { opacity: .45; cursor: not-allowed; }
+  #restartBtn { background: #fff; color: #332d4d; box-shadow: 0 6px 16px rgba(90,80,140,.14); }
+  #log {
+    flex: 1; background: #332d4d; color: #f5f1ff; border-radius: 16px; padding: 13px 18px;
+    min-height: 52px; line-height: 1.55; font-size: 15.5px; display: flex; align-items: center;
+  }
+  .rules { color: #7a7396; font-size: 13.5px; line-height: 1.65; margin-top: 14px; text-align: center; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 55% { transform: translateX(6px); } 80% { transform: translateX(-3px); } }
+  .floatNum {
+    position: fixed; font-weight: 900; font-size: 30px; pointer-events: none; z-index: 40;
+    animation: rise 1s ease-out forwards; text-shadow: 0 2px 0 #fff, 0 4px 14px rgba(90,80,140,.3);
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.8); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-52px) scale(1.1); } }
+
+  /* ---------- end screens ---------- */
+  #endScreen { display: none; text-align: center; padding: 40px 10px; }
+  #endScreen .crest { font-size: 84px; }
+  #endTitle { font-size: 54px; margin: 12px 0 4px; font-weight: 800; letter-spacing: 2px; }
+  #endTitle.win { background: linear-gradient(92deg, #3d9970, #5748b8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #endTitle.loss { color: #8a5a6d; }
+  #endText { color: #5d567e; font-size: 17px; max-width: 560px; margin: 8px auto 24px; line-height: 1.6; }
+  .stats { display: flex; gap: 14px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+  .stats > div { background: rgba(255,255,255,.88); border-radius: 18px; padding: 16px 26px; box-shadow: 0 8px 22px rgba(90,80,140,.12); min-width: 132px; }
+  .stats .n { font-size: 32px; font-weight: 900; color: #5748b8; }
+  .stats .t { color: #8a84a8; font-size: 13px; letter-spacing: 1px; margin-top: 2px; }
+  @media (max-width: 760px) {
+    .hand { grid-template-columns: repeat(2, 1fr); }
+    .howto { grid-template-columns: 1fr; }
+    h1.logo { font-size: 40px; }
+    .foeHand { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Title -->
+  <section id="titleScreen">
+    <div class="crest">🪞</div>
+    <h1 class="logo">MIRROR DUEL</h1>
+    <div class="logoSub">镜 玄 牌 局</div>
+    <p class="tagline">The Shadow Fox shows you its hand and its intent — every card, every threat, face up.
+      Out-read it, chain your attacks, and shatter its mirror before it shatters yours.</p>
+    <div class="fan" id="fan"></div>
+    <button class="bigBtn" id="startBtn">▶&ensp;Start the duel</button>
+    <div class="howto">
+      <div><b>👀 Read the fox</b><span>Its hand and next move are always visible. Heavy blow coming? Stack shield. Charging? Go all in.</span></div>
+      <div><b>⚡ Spend 3 energy</b><span>Each turn you draw 5 cards and get 3 energy. Attack cards chain: every link adds +2 damage.</span></div>
+      <div><b>🪞 Mirror the moment</b><span>Mirror cards copy the last card you played for free — turn one good card into two.</span></div>
+    </div>
+    <p class="keys">Mouse or keys: <kbd>1</kbd>–<kbd>5</kbd> play a card · <kbd>E</kbd> end turn · <kbd>R</kbd> restart · <kbd>Enter</kbd> start</p>
+  </section>
+
+  <!-- Table -->
+  <section id="tableScreen">
+    <div class="topbar">
+      <div class="brand">🪞 MIRROR DUEL<small>镜玄牌局</small></div>
+      <button class="iconBtn" id="soundBtn">🔊 Sound on</button>
+    </div>
+    <div class="board">
+      <div class="fighter foe" id="foeBox">
+        <div class="portrait">🦊</div>
+        <div class="who">
+          <div class="name">Shadow Fox <span class="hpNum" id="ehpText"></span></div>
+          <div class="intent" id="intent"></div>
+          <div class="bar"><div class="fill ehp" id="ehpBar"></div></div>
+        </div>
+        <div class="shieldBadge"><div class="n" id="eshield">0</div><div class="t">🛡️ SHIELD</div></div>
+      </div>
+
+      <div class="zoneLabel"><b>🦊 SHADOW FOX'S HAND</b><span>face up — it plays these on its turn</span></div>
+      <div class="foeHand" id="foeHand"></div>
+
+      <div class="meta">
+        <span class="pill" id="roundPill"></span>
+        <span class="pill" id="energyPill"></span>
+        <span class="pill" id="deckPill"></span>
+        <span class="pill" id="comboPill"></span>
+        <span class="pill" id="scorePill"></span>
+      </div>
+
+      <div class="zoneLabel"><b>🎴 YOUR HAND</b><span>click a card, or press 1–5</span></div>
+      <div class="hand" id="hand"></div>
+
+      <div class="fighter" id="youBox" style="margin-top:16px">
+        <div class="portrait">🧑‍🎨</div>
+        <div class="who">
+          <div class="name">You, the Mirror Keeper <span class="hpNum" id="hpText"></span></div>
+          <div class="status" id="statusText"></div>
+          <div class="bar"><div class="fill hp" id="hpBar"></div></div>
+        </div>
+        <div class="shieldBadge"><div class="n" id="shield">0</div><div class="t">🛡️ SHIELD</div></div>
+      </div>
+
+      <div class="row">
+        <button class="act" id="endBtn">End turn ▶</button>
+        <button class="act" id="restartBtn">↻ Restart</button>
+        <div id="log" role="status" aria-live="polite"></div>
+      </div>
+      <p class="rules">First to 0 HP loses. Shield absorbs damage and fades at the start of your next turn.
+        Chained attacks gain +2 damage per link. Score = damage dealt + rounds survived.</p>
+    </div>
+  </section>
+
+  <!-- Win / loss -->
+  <section id="endScreen">
+    <div class="crest" id="endCrest">🏆</div>
+    <h2 id="endTitle">Victory!</h2>
+    <p id="endText"></p>
+    <div class="stats">
+      <div><div class="n" id="stRounds">0</div><div class="t">ROUNDS</div></div>
+      <div><div class="n" id="stDamage">0</div><div class="t">DAMAGE DEALT</div></div>
+      <div><div class="n" id="stCards">0</div><div class="t">CARDS PLAYED</div></div>
+      <div><div class="n" id="stScore">0</div><div class="t">SCORE</div></div>
+    </div>
+    <button class="bigBtn" id="againBtn">↻&ensp;Play again</button>
+    <p class="keys">Press <kbd>Enter</kbd> for a rematch</p>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* Mirror Duel — an original, offline, single-file card game. No network requests. */
+
+// Seeded RNG so ?seed= gives a reproducible duel (used for screenshots).
+const params = new URLSearchParams(location.search);
+let seed = (parseInt(params.get("seed") || "", 10) || (Math.random() * 1e9 | 0)) >>> 0;
+function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+const CARDS = [
+  { id:"slash",  icon:"⚔️", name:"Mirror Edge",  suit:"BLADE",  cost:1, type:"atk",    dmg:7,            big:"7 DMG",   text:"Deal 7 damage. Chains well." },
+  { id:"heavy",  icon:"🌙", name:"Moonfall",     suit:"BLADE",  cost:2, type:"atk",    dmg:15,           big:"15 DMG",  text:"Deal 15 damage in one bright arc." },
+  { id:"pierce", icon:"🪡", name:"Glass Needle", suit:"BLADE",  cost:1, type:"atk",    dmg:5, pierce:1,  big:"5 PIERCE",text:"Deal 5 damage, ignoring shield." },
+  { id:"drain",  icon:"🌸", name:"Blossom Sip",  suit:"BLOOM",  cost:2, type:"atk",    dmg:9, drain:5,   big:"9 DMG",   text:"Deal 9 damage and heal 5 HP." },
+  { id:"guard",  icon:"🛡️", name:"Round Mirror", suit:"AEGIS",  cost:1, type:"def",    shield:9,         big:"+9 🛡️",   text:"Gain 9 shield until next turn." },
+  { id:"wall",   icon:"🏯", name:"Snow Wall",    suit:"AEGIS",  cost:2, type:"def",    shield:18,        big:"+18 🛡️",  text:"Gain 18 shield. Weather the heavy blow." },
+  { id:"heal",   icon:"🍵", name:"Warm Tea",     suit:"BLOOM",  cost:1, type:"heal",   heal:8,           big:"+8 HP",   text:"Restore 8 HP and breathe." },
+  { id:"draw",   icon:"🎴", name:"Flip the Deck",suit:"FATE",   cost:0, type:"draw",   draw:2,           big:"DRAW 2",  text:"Draw 2 cards. Free to play." },
+  { id:"mirror", icon:"🪞", name:"Second Reflection", suit:"MIRROR", cost:0, type:"mirror",          big:"COPY",    text:"Copy the last card you played, free." },
+];
+const byId = id => CARDS.find(c => c.id === id);
+const DECK_IDS = ["slash","slash","slash","heavy","heavy","guard","guard","wall","heal","draw","pierce","pierce","drain","mirror","slash","guard","draw","mirror"];
+
+// The fox's visible hand: it plays the leftmost unspent card each turn, then draws.
+const FOX_CARDS = [
+  { icon:"🦷", name:"Fox Bite",   kind:"atk",    v:8,  label:"8 DMG" },
+  { icon:"🔮", name:"Gather Moon",kind:"charge", v:0,  label:"CHARGE" },
+  { icon:"💥", name:"Shatter Paw",kind:"heavy",  v:16, label:"16 DMG" },
+  { icon:"🌫️", name:"Mist Veil",  kind:"shield", v:10, label:"+10 🛡️" },
+  { icon:"🌀", name:"Tail Sweep", kind:"atk",    v:11, label:"11 DMG" },
+  { icon:"🍂", name:"Leaf Mend",  kind:"heal",   v:7,  label:"+7 HP" },
+];
+
+let S = null;
+let soundOn = true;
+let audio = null;
+function tone(freq, dur, type) {
+  if (!soundOn) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur);
+  } catch (e) { /* sound is optional */ }
+}
+const sfx = {
+  play: () => tone(660, .12, "triangle"),
+  hit:  () => { tone(180, .18, "sawtooth"); setTimeout(() => tone(120, .2, "sawtooth"), 60); },
+  shield: () => tone(440, .15, "sine"),
+  heal: () => { tone(523, .14); setTimeout(() => tone(784, .18), 90); },
+  win:  () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, .3, "triangle"), i * 130)),
+  loss: () => [392, 330, 262].forEach((f, i) => setTimeout(() => tone(f, .35, "sine"), i * 170)),
+};
+
+const $ = id => document.getElementById(id);
+function show(screen) {
+  $("titleScreen").style.display = screen === "title" ? "block" : "none";
+  $("tableScreen").style.display = screen === "table" ? "block" : "none";
+  $("endScreen").style.display = screen === "end" ? "block" : "none";
+}
+function log(t) { $("log").textContent = t; }
+function floatNum(anchorId, text, color) {
+  const el = $(anchorId); if (!el) return;
+  const r = el.getBoundingClientRect();
+  const n = document.createElement("div");
+  n.className = "floatNum"; n.textContent = text; n.style.color = color;
+  n.style.left = (r.left + r.width / 2 - 20) + "px"; n.style.top = (r.top + 6) + "px";
+  document.body.appendChild(n); setTimeout(() => n.remove(), 1050);
+}
+function shake(id) { const el = $(id); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+
+function newDeck() { return shuffle(DECK_IDS.map(byId)); }
+function drawCards(n) {
+  for (let i = 0; i < n; i++) {
+    if (!S.deck.length) { S.deck = shuffle(S.discard); S.discard = []; }
+    if (S.deck.length && S.hand.length < 7) S.hand.push(S.deck.pop());
+  }
+}
+function foxIntent() { return S.foxHand.find(c => !c.spent) || FOX_CARDS[0]; }
+function intentText(c) {
+  return {
+    atk: "⚔️ Intent: " + c.name + " — attack " + c.v,
+    heavy: "💥 Intent: " + c.name + " — HEAVY " + c.v + ", shield up!",
+    charge: "🔮 Intent: " + c.name + " — charging… next card hits harder",
+    shield: "🛡️ Intent: " + c.name + " — gains " + c.v + " shield",
+    heal: "🍂 Intent: " + c.name + " — heals " + c.v + " HP",
+  }[c.kind];
+}
+
+function startGame() {
+  S = {
+    hp: 60, maxHp: 60, ehp: 90, maxEhp: 90, shield: 0, eshield: 0,
+    energy: 3, round: 1, combo: 0, deck: newDeck(), discard: [], hand: [],
+    foxHand: shuffle(FOX_CARDS.slice()).slice(0, 4).map(c => ({ ...c, spent: false })),
+    foxDeck: shuffle(FOX_CARDS.slice()),
+    lastPlayed: null, over: false, won: false,
+    stats: { damage: 0, cards: 0 },
+  };
+  drawCards(5);
+  show("table");
+  log("The duel begins. The fox shows its hand — read it, then strike.");
+  render();
+}
+
+function hurtFox(dmg, pierce) {
+  let dealt = dmg;
+  if (!pierce) { const absorbed = Math.min(S.eshield, dmg); S.eshield -= absorbed; dealt = dmg - absorbed; }
+  S.ehp = Math.max(0, S.ehp - dealt);
+  S.stats.damage += dealt;
+  return dealt;
+}
+
+function applyCard(c, viaMirror) {
+  let msg = "";
+  if (c.type === "atk") {
+    const bonus = S.combo * 2;
+    const dealt = hurtFox(c.dmg + bonus, c.pierce);
+    S.combo++;
+    msg = c.icon + " " + c.name + (viaMirror ? " (mirrored)" : "") + " hits for " + dealt + (bonus ? " (chain +" + bonus + ")" : "") + "!";
+    if (c.drain) { S.hp = Math.min(S.maxHp, S.hp + c.drain); msg += " You heal " + c.drain + " HP."; }
+    sfx.hit(); shake("foeBox"); floatNum("foeBox", "-" + dealt, "#c94f6d");
+  } else if (c.type === "def") {
+    S.combo = 0; S.shield += c.shield;
+    msg = c.icon + " " + c.name + ": +" + c.shield + " shield. Let the fox break its teeth.";
+    sfx.shield(); floatNum("youBox", "+" + c.shield + " 🛡️", "#4a7fb5");
+  } else if (c.type === "heal") {
+    S.combo = 0; const healed = Math.min(c.heal, S.maxHp - S.hp); S.hp += healed;
+    msg = c.icon + " " + c.name + ": +" + healed + " HP. Warm and steady.";
+    sfx.heal(); floatNum("youBox", "+" + healed + " HP", "#3d9970");
+  } else if (c.type === "draw") {
+    S.combo = 0; drawCards(c.draw);
+    msg = c.icon + " " + c.name + ": drew " + c.draw + " cards.";
+    sfx.play();
+  }
+  return msg;
+}
+
+function playCard(i) {
+  if (!S || S.over) return;
+  const c = S.hand[i];
+  if (!c || c.cost > S.energy) return;
+  if (c.type === "mirror" && !S.lastPlayed) { log("🪞 Second Reflection needs a card played first this duel."); return; }
+  S.energy -= c.cost;
+  S.hand.splice(i, 1);
+  S.discard.push(c);
+  S.stats.cards++;
+  let msg;
+  if (c.type === "mirror") {
+    msg = "🪞 Second Reflection copies " + S.lastPlayed.name + "! " + applyCard(S.lastPlayed, true);
+  } else {
+    msg = applyCard(c, false);
+    S.lastPlayed = c;
+  }
+  if (S.ehp <= 0) { endGame(true, msg); return; }
+  log(msg);
+  render();
+}
+
+function endTurn() {
+  if (!S || S.over) return;
+  const c = foxIntent();
+  c.spent = true;
+  let msg = "";
+  if (c.kind === "atk" || c.kind === "heavy") {
+    const absorbed = Math.min(S.shield, c.v);
+    S.shield -= absorbed;
+    const dealt = c.v - absorbed;
+    S.hp = Math.max(0, S.hp - dealt);
+    msg = "🦊 " + c.name + " for " + c.v + " — shield blocked " + absorbed + ", you take " + dealt + ".";
+    sfx.hit(); shake("youBox"); floatNum("youBox", "-" + dealt, "#c94f6d");
+  } else if (c.kind === "shield") {
+    S.eshield += c.v;
+    msg = "🦊 " + c.name + ": the fox gains " + c.v + " shield. Glass Needle pierces it.";
+    sfx.shield();
+  } else if (c.kind === "heal") {
+    const healed = Math.min(c.v, S.maxEhp - S.ehp); S.ehp += healed;
+    msg = "🦊 " + c.name + ": the fox mends " + healed + " HP.";
+    sfx.heal();
+  } else {
+    msg = "🦊 " + c.name + ": the fox gathers moonlight… its next card is coming. Check its hand!";
+    sfx.play();
+  }
+  // Fox refills its visible hand.
+  S.foxHand = S.foxHand.filter(x => !x.spent);
+  while (S.foxHand.length < 4) {
+    if (!S.foxDeck.length) S.foxDeck = shuffle(FOX_CARDS.slice());
+    S.foxHand.push({ ...S.foxDeck.pop(), spent: false });
+  }
+  if (S.hp <= 0) { endGame(false, msg); return; }
+  S.discard.push(...S.hand); S.hand = [];
+  S.round++; S.energy = 3; S.combo = 0; S.shield = 0;
+  drawCards(5);
+  log(msg + "  Your turn — round " + S.round + ".");
+  render();
+}
+
+function score() { return S.stats.damage + S.round * 5 + (S.won ? 100 : 0); }
+function endGame(won, lastMsg) {
+  S.over = true; S.won = won;
+  render();
+  setTimeout(() => {
+    show("end");
+    $("endCrest").textContent = won ? "🏆" : "🌫️";
+    const t = $("endTitle");
+    t.textContent = won ? "Victory! 🎉" : "Defeat";
+    t.className = won ? "win" : "loss";
+    $("endText").textContent = won
+      ? "The Shadow Fox's mirror cracks into a hundred bright pieces. You read every card it showed you — and answered each one. 影狐倒下，镜玄牌局，你赢啦！"
+      : "Your mirror dims and the fox slips into the mist, tail high. Study its hand once more — the rematch is yours to take.";
+    $("stRounds").textContent = S.round;
+    $("stDamage").textContent = S.stats.damage;
+    $("stCards").textContent = S.stats.cards;
+    $("stScore").textContent = score();
+    won ? sfx.win() : sfx.loss();
+  }, 650);
+  log(lastMsg + (won ? "  🎉 The fox is down!" : "  💔 You are down."));
+}
+
+function render() {
+  if (!S) return;
+  $("hpText").textContent = "· " + S.hp + " / " + S.maxHp + " HP";
+  $("ehpText").textContent = "· " + S.ehp + " / " + S.maxEhp + " HP";
+  $("hpBar").style.width = (S.hp / S.maxHp * 100) + "%";
+  $("ehpBar").style.width = (S.ehp / S.maxEhp * 100) + "%";
+  $("shield").textContent = S.shield;
+  $("eshield").textContent = S.eshield;
+  $("intent").textContent = S.over ? "" : intentText(foxIntent());
+  $("statusText").textContent = S.combo > 0 ? "🔥 Attack chain x" + S.combo + " — next attack +" + (S.combo * 2) : "Calm mirror, clear mind.";
+  $("roundPill").textContent = "🕐 Round " + S.round;
+  $("energyPill").innerHTML = "Energy <span class='orb'>" +
+    "●".repeat(S.energy) + "<span class='off'>" + "●".repeat(Math.max(0, 3 - S.energy)) + "</span></span> " + S.energy + "/3";
+  $("deckPill").textContent = "🎴 Deck " + S.deck.length + " · Discard " + S.discard.length;
+  $("comboPill").textContent = "🔥 Chain " + S.combo;
+  $("scorePill").textContent = "⭐ Score " + score();
+  $("foeHand").innerHTML = S.foxHand.map(c =>
+    "<div class='foeCard " + (c.kind === "atk" || c.kind === "heavy" ? "atk" : c.kind === "shield" ? "def" : c.kind === "heal" ? "heal" : "draw") + "'>" +
+    "<span class='c'>" + (c.kind === "heavy" ? 2 : c.kind === "charge" ? 0 : 1) + "</span>" +
+    "<span class='g'>" + c.icon + "</span><b>" + c.name + "</b><span class='v'>" + c.label + "</span></div>"
+  ).join("");
+  $("hand").innerHTML = S.hand.map((c, i) =>
+    "<button class='card " + c.type + "' data-i='" + i + "' " + (c.cost > S.energy || S.over ? "disabled" : "") +
+    " aria-label='Play " + c.name + ", cost " + c.cost + "'>" +
+    "<span class='cost'>" + c.cost + "</span><span class='key'>" + (i + 1) + "</span>" +
+    "<span class='art'>" + c.icon + "</span><b>" + c.name + "</b>" +
+    "<span class='suit'>✦ " + c.suit + " ✦</span>" +
+    "<span class='text'>" + c.text + "</span><span class='big'>" + c.big + "</span></button>"
+  ).join("") || "<div style='grid-column:1/-1;text-align:center;color:#8a84a8;padding:30px'>Hand empty — end the turn to draw fresh cards.</div>";
+  document.querySelectorAll(".card").forEach(el =>
+    el.addEventListener("click", () => playCard(parseInt(el.dataset.i, 10))));
+  $("endBtn").disabled = S.over;
+}
+
+// Title fan: four showcase cards.
+$("fan").innerHTML = ["heavy", "mirror", "wall", "drain"].map(id => {
+  const c = byId(id);
+  return "<div class='mini " + c.type + "'><div class='glyph'>" + c.icon + "</div><b>" + c.name +
+    "</b><div class='val'>" + c.big + " · ⚡" + c.cost + "</div></div>";
+}).join("");
+
+$("startBtn").addEventListener("click", () => { sfx.play(); startGame(); });
+$("againBtn").addEventListener("click", () => { sfx.play(); startGame(); });
+$("endBtn").addEventListener("click", endTurn);
+$("restartBtn").addEventListener("click", startGame);
+$("soundBtn").addEventListener("click", () => {
+  soundOn = !soundOn;
+  $("soundBtn").textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off";
+});
+document.addEventListener("keydown", e => {
+  const title = $("titleScreen").style.display !== "none";
+  const end = $("endScreen").style.display !== "none";
+  if ((title || end) && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); startGame(); return; }
+  if (!S || S.over) return;
+  if (e.key >= "1" && e.key <= "9") playCard(parseInt(e.key, 10) - 1);
+  else if (e.key === "e" || e.key === "E" || e.key === " ") { e.preventDefault(); endTurn(); }
+  else if (e.key === "r" || e.key === "R") startGame();
+});
+
+/* Screenshot staging (?shot=title|table|win|loss&seed=N): plays the real rules
+   forward with a simple autopilot so each frame is a genuine game state. */
+function autopilotTurn() {
+  // Play greedily: mirror after an attack, attacks first, shield vs heavy, else cheapest.
+  let guard = 0;
+  while (!S.over && guard++ < 12) {
+    const intent = foxIntent();
+    let idx = -1;
+    const find = pred => S.hand.findIndex(c => c.cost <= S.energy && pred(c));
+    if (intent.kind === "heavy") idx = find(c => c.type === "def");
+    if (idx < 0) idx = find(c => c.type === "atk" && c.cost === 2);
+    if (idx < 0) idx = find(c => c.type === "atk");
+    if (idx < 0 && S.lastPlayed) idx = find(c => c.type === "mirror");
+    if (idx < 0) idx = find(c => c.type === "draw");
+    if (idx < 0) idx = find(c => c.type === "def" || c.type === "heal");
+    if (idx < 0) break;
+    playCard(idx);
+  }
+  if (!S.over) endTurn();
+}
+function stageShot(name) {
+  soundOn = false;
+  if (name === "title") { show("title"); return; }
+  startGame();
+  if (name === "table") {
+    autopilotTurn();
+    // Leave a lively mid-turn frame: play one affordable attack if present.
+    const idx = S.hand.findIndex(c => c.type === "atk" && c.cost <= S.energy);
+    if (idx >= 0 && !S.over) playCard(idx);
+    render();
+    return;
+  }
+  if (name === "win") {
+    let guard = 0;
+    while (!S.over && guard++ < 60) autopilotTurn();
+    if (!S.won) { // deterministic fallback: finish with real card plays
+      S.ehp = Math.min(S.ehp, 6); S.energy = 3;
+      S.hand = [byId("heavy"), byId("slash")];
+      playCard(0);
+    }
+    show("end"); // skip the 650ms delay for the screenshot
+    return;
+  }
+  if (name === "loss") {
+    // A passive line: only draws cards, never fights back — the fox wears it down.
+    let guard = 0;
+    while (!S.over && guard++ < 60) {
+      let inner = 0;
+      while (!S.over && inner++ < 12) {
+        const idx = S.hand.findIndex(c => c.cost <= S.energy && (c.type === "draw"));
+        if (idx < 0) break;
+        playCard(idx);
+      }
+      if (!S.over) endTurn();
+    }
+    show("end");
+    return;
+  }
+  show("title");
+}
+
+const shot = params.get("shot");
+if (shot) stageShot(shot); else show("title");
+</script>
+</body>
+</html>
