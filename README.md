@@ -1,5 +1,9 @@
 # Mirror Duel — 镜玄牌局
 
+[![make.fun](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+[![rank](https://make.fun/badge/best-card-game-20261218-0000/Swhj-tc/mirror-duel/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+[![reward](https://make.fun/badge/best-card-game-20261218-0000/Swhj-tc/mirror-duel/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+
 An original, offline, single-file card game. You duel the Shadow Fox, whose
 hand and next move are always face up: read its intent, chain your attacks,
 mirror your best card, and shatter its mirror before it shatters yours.
